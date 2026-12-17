@@ -1,6 +1,6 @@
-# Photo Dump website
+# Tosspick website
 
-Privacy policy and support pages for the Photo Dump iPhone app, served with GitHub Pages.
+Privacy policy and support pages for the Tosspick (挑剔) iPhone app, served with GitHub Pages.
 
 © 2026 Henry Yang. All rights reserved.
 

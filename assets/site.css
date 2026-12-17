@@ -1,4 +1,4 @@
-/* Photo Dump static site: one stylesheet, no external fonts or scripts. */
+/* Tosspick static site: one stylesheet, no external fonts or scripts. */
 
 :root {
   --bg: #f4f4ef;
@@ -150,6 +150,23 @@ h1 {
   margin: 0 0 1rem;
   font-size: clamp(1.1rem, 3.4vw, 1.3rem);
   line-height: 1.6;
+}
+
+.tagline {
+  max-width: 34rem;
+  margin: 0 0 1rem;
+  color: var(--accent);
+  font-size: clamp(1.2rem, 4vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.origin {
+  max-width: 34rem;
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.98rem;
 }
 
 .facts {

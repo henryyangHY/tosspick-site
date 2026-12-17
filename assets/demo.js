@@ -1,4 +1,4 @@
-/* Photo Dump support page: interactive swipe demo.
+/* Tosspick support page: interactive swipe demo.
    Shared by the English and Chinese support pages. Self-contained, no external requests.
    Preview states for screenshots: ?pd=drag-left | drag-right | drag-up | drag-upright | compare | picked | finish
    Multi-keep preview state: ?pd=picked&keep=0,2&star=2 (indices are 0-based photo positions). */
@@ -13,7 +13,7 @@
 
   var COPY = {
     en: {
-      demoLabel: 'Photo Dump interactive demo',
+      demoLabel: 'Tosspick interactive demo',
       practiceTag: 'Practice card · No real photos',
       maybe: 'Maybe',
       steps: [
@@ -37,7 +37,7 @@
       doneIdle: 'Pick at least 1 to keep',
       done: function (k, d) { return 'Done: Keep ' + k + ', Delete ' + d; },
       finishTitle: "That's it.",
-      finishBody: 'Open Photo Dump and start sorting.',
+      finishBody: 'Open Tosspick and start sorting.',
       finishNote: 'Unmarked photos go to Pending Delete. iOS asks again before deleting.',
       restart: 'Try again',
       hintPractice: 'Drag the card, or use the buttons.',
@@ -48,7 +48,7 @@
       buttonsLabel: 'Swipe buttons'
     },
     zh: {
-      demoLabel: 'Photo Dump 互動示範',
+      demoLabel: '挑剔互動示範',
       practiceTag: '練習卡 · 不會動到相簿',
       maybe: '待挑選',
       steps: [
@@ -70,7 +70,7 @@
       doneIdle: '先標一張要留下的',
       done: function (k, d) { return '完成：留 ' + k + ' 張、刪 ' + d + ' 張'; },
       finishTitle: '就這樣。',
-      finishBody: '打開 Photo Dump 開始整理吧。',
+      finishBody: '打開挑剔開始整理吧。',
       finishNote: '沒標的照片進待刪除，刪除前 iOS 會再問你一次。',
       restart: '再試一次',
       hintPractice: '直接拖曳卡片，或用下面的按鈕。',
