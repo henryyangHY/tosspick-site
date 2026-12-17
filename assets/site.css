@@ -240,8 +240,9 @@ h1 {
   color: var(--muted);
 }
 
+/* Vertical only: a section can also be a bordered card (see .contact) that sets its own side padding. */
 .page section {
-  padding: 1.6rem 0;
+  padding-block: 1.6rem;
   border-top: 1px solid var(--line);
 }
 
@@ -298,6 +299,11 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+/* .page p sets a bottom-only margin at higher specificity, so restore the card's top gap. */
+.page .effective {
+  margin-top: 0.5rem;
+}
+
 .contact {
   margin-top: 1.5rem;
   padding: 1.4rem 1.35rem;
@@ -307,6 +313,7 @@ h1 {
 }
 
 .page .contact {
+  padding: 1.4rem 1.35rem;
   border-top: 1px solid var(--line);
 }
 

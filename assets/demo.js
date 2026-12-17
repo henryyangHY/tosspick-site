@@ -1,6 +1,7 @@
 /* Photo Dump support page: interactive swipe demo.
    Shared by the English and Chinese support pages. Self-contained, no external requests.
-   Preview states for screenshots: ?pd=drag-left | drag-right | drag-up | drag-upright | compare | picked | finish */
+   Preview states for screenshots: ?pd=drag-left | drag-right | drag-up | drag-upright | compare | picked | finish
+   Multi-keep preview state: ?pd=picked&keep=0,2&star=2 (indices are 0-based photo positions). */
 
 (function () {
   'use strict';
@@ -24,19 +25,25 @@
       actions: { left: '← Delete', right: 'Keep →', up: '↑ Maybe', upright: '↗ Favorite' },
       btnLabels: { left: 'Swipe left to delete', right: 'Swipe right to keep', up: 'Swipe up for Maybe', upright: 'Swipe up-right to keep and favorite' },
       compareTitle: 'Compare · 4 photos',
-      compareSub: 'Tap the one you want to keep.',
-      compareSubPicked: function (letter, n) { return letter + ' kept. The other ' + n + ' go to Pending Delete.'; },
+      compareSub: 'Mark the photos you want to keep. You can keep more than one.',
+      compareSubPicked: function (k, d) {
+        return 'Keeping ' + k + ', ' + d + (d === 1 ? ' goes' : ' go') + ' to Pending Delete.';
+      },
       keep: 'Keep',
+      favorite: 'Favorite',
       pendingDelete: 'Pending Delete',
       keepPhoto: function (letter) { return 'Keep photo ' + letter; },
-      doneIdle: 'Pick 1 to keep',
+      starPhoto: function (letter) { return 'Favorite photo ' + letter; },
+      doneIdle: 'Pick at least 1 to keep',
       done: function (k, d) { return 'Done: Keep ' + k + ', Delete ' + d; },
       finishTitle: "That's it.",
       finishBody: 'Open Photo Dump and start sorting.',
+      finishNote: 'Unmarked photos go to Pending Delete. iOS asks again before deleting.',
       restart: 'Try again',
       hintPractice: 'Drag the card, or use the buttons.',
       hintKeys: 'Keyboard: ← → ↑, and Shift+↑ for Favorite.',
-      hintCompare: 'Tap a photo in the phone to keep it.',
+      hintCompare: 'Tap a photo to keep it, or ★ to keep and Favorite it. You can keep more than one.',
+      hintCompareKeys: 'Keyboard: Tab to a photo or its ★, then Space or Enter.',
       hintFinish: 'Tap “Try again” in the phone to replay.',
       buttonsLabel: 'Swipe buttons'
     },
@@ -53,19 +60,23 @@
       actions: { left: '← 刪除', right: '留下 →', up: '↑ 待挑選', upright: '↗ 加星號' },
       btnLabels: { left: '左滑：刪除', right: '右滑：留下', up: '上滑：放進待挑選', upright: '右上滑：加星號' },
       compareTitle: '比較 · 4 張',
-      compareSub: '點一下想留下的那一張。',
-      compareSubPicked: function (letter, n) { return '留下 ' + letter + '，其他 ' + n + ' 張進待刪除。'; },
+      compareSub: '標出想留下的照片，可以留好幾張。',
+      compareSubPicked: function (k, d) { return '留下 ' + k + ' 張，' + d + ' 張進待刪除。'; },
       keep: '留下',
+      favorite: '加星號',
       pendingDelete: '待刪除',
       keepPhoto: function (letter) { return '留下照片 ' + letter; },
-      doneIdle: '先點一張留下',
+      starPhoto: function (letter) { return '加星號照片 ' + letter; },
+      doneIdle: '先標一張要留下的',
       done: function (k, d) { return '完成：留 ' + k + ' 張、刪 ' + d + ' 張'; },
       finishTitle: '就這樣。',
       finishBody: '打開 Photo Dump 開始整理吧。',
+      finishNote: '沒標的照片進待刪除，刪除前 iOS 會再問你一次。',
       restart: '再試一次',
       hintPractice: '直接拖曳卡片，或用下面的按鈕。',
       hintKeys: '鍵盤：← → ↑，Shift+↑ 是加星號。',
-      hintCompare: '點手機裡的其中一張照片，把它留下。',
+      hintCompare: '點照片標成留下，點 ★ 加星號。可以留好幾張。',
+      hintCompareKeys: '鍵盤：Tab 選到照片或 ★，按 Space 或 Enter 切換。',
       hintFinish: '點手機裡的「再試一次」就能重來。',
       buttonsLabel: '滑動按鈕'
     }
@@ -158,7 +169,7 @@
     upright: 'translate(270px, -340px) scale(0.3) rotate(12deg)'
   };
 
-  var state = { step: 0, chosen: -1, maybe: 0, busy: false };
+  var state = { step: 0, marks: [null, null, null, null], maybe: 0, busy: false };
   var runToken = 0;
   var viewScale = 1;
 
@@ -450,7 +461,7 @@
         render();
         if (fromControl) {
           if (state.step < 4) focusEl('.pd-btn[data-gesture="' + C.steps[state.step].dir + '"]');
-          else if (state.step === 4) focusEl('.pd-cmp-cell');
+          else if (state.step === 4) focusEl('.pd-cmp-main');
         }
       }, reducedMotion() ? 850 : 1050);
     }
@@ -485,8 +496,20 @@
 
   // ---------------------------------------------------------------- compare
 
+  // marks[i] is null (unmarked), 'keep' (✓ Keep) or 'star' (★ Favorite).
+  // Mirrors the app: tapping ✓ on a marked photo clears it, tapping ★ again drops
+  // the star back to ✓ Keep, and any ✓ or ★ counts as kept.
+
+  function keptCount() {
+    var n = 0;
+    for (var i = 0; i < state.marks.length; i++) {
+      if (state.marks[i]) n++;
+    }
+    return n;
+  }
+
   function renderCompare() {
-    state.chosen = -1;
+    state.marks = [null, null, null, null];
     viewport.innerHTML =
       '<div class="pd-view pd-view-compare">' +
         '<div class="pd-cmp-head">' +
@@ -496,11 +519,14 @@
         '<div class="pd-cmp-grid" role="group" aria-label="' + esc(C.compareTitle) + '">' +
           [0, 1, 2, 3].map(function (i) {
             var letter = LETTERS[i];
-            return '<button type="button" class="pd-cmp-cell" data-i="' + i + '" aria-pressed="false" aria-label="' + esc(C.keepPhoto(letter)) + '">' +
-              art(i) +
-              '<span class="pd-cmp-label" aria-hidden="true">' + letter + '</span>' +
-              '<span class="pd-cmp-mark" aria-hidden="true"></span>' +
-            '</button>';
+            return '<div class="pd-cmp-cell" data-i="' + i + '">' +
+              '<button type="button" class="pd-cmp-main" data-keep="' + i + '" aria-pressed="false" aria-label="' + esc(C.keepPhoto(letter)) + '">' +
+                art(i) +
+                '<span class="pd-cmp-label" aria-hidden="true">' + letter + '</span>' +
+                '<span class="pd-cmp-mark" aria-hidden="true"></span>' +
+              '</button>' +
+              '<button type="button" class="pd-cmp-star" data-star="' + i + '" aria-pressed="false" aria-label="' + esc(C.starPhoto(letter)) + '"><span aria-hidden="true">★</span></button>' +
+            '</div>';
           }).join('') +
         '</div>' +
         '<div class="pd-cmp-foot">' +
@@ -512,16 +538,29 @@
     var done = viewport.querySelector('[data-done]');
 
     grid.addEventListener('click', function (e) {
-      var cell = e.target.closest ? e.target.closest('.pd-cmp-cell') : null;
-      if (!cell) return;
-      var next = parseInt(cell.getAttribute('data-i'), 10);
-      if (next === state.chosen) return;
-      state.chosen = next;
-      updateCompare();
+      var target = e.target;
+      if (!target || !target.closest) return;
+      var starBtn = target.closest('.pd-cmp-star');
+      if (starBtn) {
+        var si = parseInt(starBtn.getAttribute('data-star'), 10);
+        if (si >= 0 && si <= 3) {
+          state.marks[si] = state.marks[si] === 'star' ? 'keep' : 'star';
+          updateCompare(true);
+        }
+        return;
+      }
+      var mainBtn = target.closest('.pd-cmp-main');
+      if (mainBtn) {
+        var ki = parseInt(mainBtn.getAttribute('data-keep'), 10);
+        if (ki >= 0 && ki <= 3) {
+          state.marks[ki] = state.marks[ki] ? null : 'keep';
+          updateCompare(true);
+        }
+      }
     });
 
     done.addEventListener('click', function () {
-      if (state.chosen < 0) return;
+      if (keptCount() < 1) return;
       ++runToken;
       state.busy = false;
       state.step = 5;
@@ -529,31 +568,40 @@
       focusEl('.pd-restart');
     });
 
-    updateCompare();
+    updateCompare(false);
   }
 
-  function updateCompare() {
+  function updateCompare(fromUser) {
     var cells = viewport.querySelectorAll('.pd-cmp-cell');
-    var grid = viewport.querySelector('.pd-cmp-grid');
     var sub = viewport.querySelector('[data-cmp-sub]');
     var done = viewport.querySelector('[data-done]');
-    if (!grid || !done) return;
-    var picked = state.chosen >= 0;
-    grid.classList.toggle('has-pick', picked);
+    if (!sub || !done) return;
+    var kept = keptCount();
+    var pending = 4 - kept;
+    var picked = kept > 0;
     Array.prototype.forEach.call(cells, function (cell, i) {
-      var kept = i === state.chosen;
-      cell.classList.toggle('is-kept', kept);
-      cell.setAttribute('aria-pressed', kept ? 'true' : 'false');
-      var mark = cell.querySelector('.pd-cmp-mark');
-      if (mark) mark.textContent = picked ? (kept ? '✓ ' + C.keep : C.pendingDelete) : '';
+      var mark = state.marks[i];
+      cell.classList.toggle('is-kept', mark === 'keep');
+      cell.classList.toggle('is-starred', mark === 'star');
+      cell.classList.toggle('is-pending', picked && !mark);
+      var mainBtn = cell.querySelector('.pd-cmp-main');
+      var starBtn = cell.querySelector('.pd-cmp-star');
+      var label = cell.querySelector('.pd-cmp-mark');
+      if (mainBtn) mainBtn.setAttribute('aria-pressed', mark ? 'true' : 'false');
+      if (starBtn) starBtn.setAttribute('aria-pressed', mark === 'star' ? 'true' : 'false');
+      if (label) {
+        if (mark === 'keep') label.textContent = '✓ ' + C.keep;
+        else if (mark === 'star') label.textContent = '★ ' + C.favorite;
+        else label.textContent = picked ? C.pendingDelete : '';
+      }
     });
     if (picked) {
-      var text = C.compareSubPicked(LETTERS[state.chosen], 3);
+      var text = C.compareSubPicked(kept, pending);
       sub.textContent = text;
       sub.classList.add('is-picked');
       done.disabled = false;
-      done.textContent = C.done(1, 3);
-      announce(text + ' ' + C.done(1, 3));
+      done.textContent = C.done(kept, pending);
+      if (fromUser) announce(text + ' ' + C.done(kept, pending));
     } else {
       sub.textContent = C.compareSub;
       sub.classList.remove('is-picked');
@@ -571,13 +619,14 @@
           '<span class="pd-check" aria-hidden="true">✓</span>' +
           '<h3 class="pd-finish-title">' + esc(C.finishTitle) + '</h3>' +
           '<p class="pd-finish-body">' + esc(C.finishBody) + '</p>' +
+          '<p class="pd-finish-note">' + esc(C.finishNote) + '</p>' +
           '<button type="button" class="pd-restart">' + esc(C.restart) + '</button>' +
         '</div>' +
       '</div>';
     viewport.querySelector('.pd-restart').addEventListener('click', function () {
       ++runToken;
       state.step = 0;
-      state.chosen = -1;
+      state.marks = [null, null, null, null];
       state.maybe = 0;
       state.busy = false;
       render();
@@ -589,9 +638,10 @@
 
   function updateSide() {
     var practice = state.step < 4;
-    hintEl.textContent = practice ? C.hintPractice : state.step === 4 ? C.hintCompare : C.hintFinish;
-    keysEl.textContent = C.hintKeys;
-    keysEl.hidden = !practice;
+    var compare = state.step === 4;
+    hintEl.textContent = practice ? C.hintPractice : compare ? C.hintCompare : C.hintFinish;
+    keysEl.textContent = practice ? C.hintKeys : compare ? C.hintCompareKeys : '';
+    keysEl.hidden = !practice && !compare;
     controlsEl.hidden = !practice;
     var expected = practice ? C.steps[state.step].dir : null;
     for (var i = 0; i < btnEls.length; i++) {
@@ -638,13 +688,31 @@
     if (!pd) return;
 
     var dragDirs = { 'drag-left': 'left', 'drag-right': 'right', 'drag-up': 'up', 'drag-upright': 'upright' };
+    function parseIndexList(value) {
+      var out = [];
+      if (!value) return out;
+      value.split(',').forEach(function (part) {
+        var n = parseInt(part, 10);
+        if (n >= 0 && n <= 3 && out.indexOf(n) < 0) out.push(n);
+      });
+      return out;
+    }
     if (pd === 'compare' || pd === 'picked') {
       state.step = 4;
       render();
       if (pd === 'picked') {
-        var pick = parseInt(params.get('pick') || '1', 10);
-        state.chosen = pick >= 0 && pick <= 3 ? pick : 1;
-        updateCompare();
+        var keepRaw = params.get('keep');
+        var starRaw = params.get('star');
+        var keepList = parseIndexList(keepRaw);
+        var starList = parseIndexList(starRaw);
+        if (keepRaw === null && starRaw === null) {
+          // Legacy ?pd=picked (and ?pd=picked&pick=N) still works.
+          var pick = params.has('pick') ? parseInt(params.get('pick'), 10) : 1;
+          keepList = [pick >= 0 && pick <= 3 ? pick : 1];
+        }
+        keepList.forEach(function (n) { state.marks[n] = 'keep'; });
+        starList.forEach(function (n) { state.marks[n] = 'star'; });
+        updateCompare(false);
       }
       return;
     }
