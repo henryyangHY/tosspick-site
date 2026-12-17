@@ -1,0 +1,379 @@
+/* Photo Dump static site: one stylesheet, no external fonts or scripts. */
+
+:root {
+  --bg: #f4f4ef;
+  --card: #fbfbf7;
+  --ink: #172521;
+  --muted: #59625b;
+  --faint: #737b74;
+  --line: #cdd2c9;
+  --accent: #404eb2;
+  --accent-soft: #a7abe5;
+  --radius: 20px;
+  --content: 42rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui,
+    "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Header */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 1.2rem 1.25rem 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand:hover {
+  color: var(--ink);
+}
+
+.brand img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.lang-link {
+  display: inline-block;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  background: var(--card);
+}
+
+.lang-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Layout */
+
+main {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+}
+
+/* Home */
+
+.hero {
+  padding: clamp(2.25rem, 8vw, 4.5rem) 0 1.5rem;
+}
+
+.app-icon {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin-bottom: 1.75rem;
+  border-radius: 26px;
+  box-shadow: 0 14px 34px rgba(23, 37, 33, 0.16);
+}
+
+h1 {
+  margin: 0 0 1.1rem;
+  font-size: clamp(2.05rem, 7.2vw, 3.05rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 34rem;
+  margin: 0 0 1rem;
+  font-size: clamp(1.1rem, 3.4vw, 1.3rem);
+  line-height: 1.6;
+}
+
+.facts {
+  margin: 0 0 2.25rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.mark {
+  padding: 0.04em 0.28em 0.1em;
+  border-radius: 0.32em;
+  background: var(--accent);
+  color: #ffffff;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Keeps a short CJK highlight on one line instead of breaking mid-phrase. */
+.mark-block {
+  display: inline-block;
+}
+
+.links {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.link-card small {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.link-card .arrow {
+  flex: none;
+  color: var(--accent);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.link-card:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* Inner pages */
+
+.page-head {
+  padding: clamp(2rem, 7vw, 3.5rem) 0 1.25rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.65rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-head h1 {
+  margin-bottom: 1rem;
+  font-size: clamp(1.9rem, 6.5vw, 2.6rem);
+  line-height: 1.15;
+}
+
+.page-head .lede {
+  margin-bottom: 0;
+  color: var(--muted);
+}
+
+.page section {
+  padding: 1.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.page h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.page p {
+  margin: 0 0 0.75rem;
+}
+
+.page p:last-child {
+  margin-bottom: 0;
+}
+
+.page ul {
+  margin: 0.4rem 0 0.9rem;
+  padding-left: 1.25rem;
+}
+
+.page li {
+  margin-bottom: 0.35rem;
+}
+
+.page li:last-child {
+  margin-bottom: 0;
+}
+
+.page strong {
+  font-weight: 700;
+}
+
+.effective {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.5rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.effective span {
+  color: var(--muted);
+}
+
+.effective strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.contact {
+  margin-top: 1.5rem;
+  padding: 1.4rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+}
+
+.page .contact {
+  border-top: 1px solid var(--line);
+}
+
+.contact h2 {
+  margin-bottom: 0.4rem;
+}
+
+.email {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* Footer */
+
+.site-footer {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 2.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.site-footer a {
+  color: var(--muted);
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+/* Wider screens */
+
+@media (min-width: 680px) {
+  body {
+    font-size: 1.125rem;
+  }
+
+  .links {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hero .app-icon {
+    width: 128px;
+    height: 128px;
+    border-radius: 30px;
+  }
+
+  .site-footer {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .site-footer nav {
+    margin-bottom: 0;
+  }
+}
