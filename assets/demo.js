@@ -15,15 +15,15 @@
     en: {
       demoLabel: 'Tosspick interactive demo',
       practiceTag: 'Practice card · No real photos',
-      maybe: 'Maybe',
+      maybe: 'Undecided',
       steps: [
         { dir: 'left', art: 4, title: 'Swipe left to delete', sub: 'Drag the card left, or use the Delete button.', wrong: 'This card wants a swipe left. Try again.', guide: '← Delete', toast: 'Delete', toastSub: 'Deleted in one batch at the end, after you confirm.' },
         { dir: 'right', art: 6, title: 'Swipe right to keep', sub: 'Drag the card right, or use the Keep button.', wrong: 'This card wants a swipe right. Try again.', guide: 'Keep →', toast: 'Keep', toastSub: 'Stays in your library.' },
-        { dir: 'up', art: 5, title: 'Swipe up for Maybe', sub: 'Drag the card up, or use the Maybe button.', wrong: 'This card wants a swipe up. Try again.', guide: '↑ Maybe', toast: 'Maybe', toastSub: 'Set aside. Compare it side by side later.' },
+        { dir: 'up', art: 5, title: 'Swipe up for Undecided', sub: 'Drag the card up, or use the Undecided button.', wrong: 'This card wants a swipe up. Try again.', guide: '↑ Undecided', toast: 'Undecided', toastSub: 'Set aside. Compare it side by side later.' },
         { dir: 'upright', art: 7, title: 'Swipe up-right to favorite', sub: 'Drag the card up and right, or use Favorite.', wrong: 'This card wants a swipe up-right. Try again.', guide: '↗ Favorite', toast: 'Keep and Favorite', toastSub: 'Also marked as a Favorite in the Photos app.' }
       ],
-      actions: { left: '← Delete', right: 'Keep →', up: '↑ Maybe', upright: '↗ Favorite' },
-      btnLabels: { left: 'Swipe left to delete', right: 'Swipe right to keep', up: 'Swipe up for Maybe', upright: 'Swipe up-right to keep and favorite' },
+      actions: { left: '← Delete', right: 'Keep →', up: '↑ Undecided', upright: '↗ Favorite' },
+      btnLabels: { left: 'Swipe left to delete', right: 'Swipe right to keep', up: 'Swipe up for Undecided', upright: 'Swipe up-right to keep and favorite' },
       compareTitle: 'Compare · 4 photos',
       compareSub: 'Mark the photos you want to keep. You can keep more than one.',
       compareSubPicked: function (k, d) {
@@ -48,7 +48,7 @@
       buttonsLabel: 'Swipe buttons'
     },
     zh: {
-      demoLabel: '挑剔互動示範',
+      demoLabel: 'Tosspick 挑剔互動示範',
       practiceTag: '練習卡 · 不會動到相簿',
       maybe: '待挑選',
       steps: [
@@ -70,7 +70,7 @@
       doneIdle: '先標一張要留下的',
       done: function (k, d) { return '完成：留 ' + k + ' 張、刪 ' + d + ' 張'; },
       finishTitle: '就這樣。',
-      finishBody: '打開挑剔開始整理吧。',
+      finishBody: '打開 Tosspick 挑剔開始整理吧。',
       finishNote: '沒標的照片進待刪除，刪除前 iOS 會再問你一次。',
       restart: '再試一次',
       hintPractice: '直接拖曳卡片，或用下面的按鈕。',
